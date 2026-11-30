@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="DataGenerator/DataGenerator.vcxproj" />
+  <Project Path="DataGenerator/DataGenerator.vcxproj" Id="1a2b12e3-fc30-42a6-bf31-b6dccf3086dd" />
 </Solution>

@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <string>
 
+
 constexpr std::array<std::size_t, 3> sizes = { 1000, 10000, 100000 };
 constexpr std::uint32_t seed = 20261127;
 std::mt19937 generator(seed);
@@ -104,6 +105,22 @@ std::vector<Record> make_data(
     return records;
 }
 
+std::uint64_t fingerprint(const std::vector<Record>& records)
+{
+    std::uint64_t result = 1469598103934665603ULL;
+
+    for (const Record& record : records)
+    {
+        result ^= static_cast<std::uint32_t>(record.id);
+        result *= 1099511628211ULL;
+
+        result ^= static_cast<std::uint32_t>(record.value);
+        result *= 1099511628211ULL;
+    }
+
+    return result;
+}
+
 int main()
 {
     for (std::size_t size : sizes)
@@ -115,6 +132,7 @@ int main()
             std::cerr << "Nie można utworzyć pliku dla rozmiaru " << size << '\n';
             return 1;
         }
+        std::vector<Record> all_records;
 
         for (const MatchRatio& ratio : match_ratios)
         {
@@ -125,6 +143,8 @@ int main()
                     ratio,
                     interval_type,
                     generator);
+
+                all_records.insert(all_records.end(), records.begin(), records.end());
 
                 file << "# Dataset: " << ratio.name << "_";
 
@@ -153,8 +173,20 @@ int main()
                 file << '\n';
 
 
+
             }
         }
+                file.close();
+
+                std::ofstream manifest("../../Data/manifest.txt", std::ios::app);
+
+                if (!manifest.is_open())
+                {
+                    std::cerr << "Could not open manifest file.\n";
+                    return 1;
+                }
+
+                manifest << "data_" << size << ".txt;" << fingerprint(all_records) << '\n';
     }
 
     return 0;

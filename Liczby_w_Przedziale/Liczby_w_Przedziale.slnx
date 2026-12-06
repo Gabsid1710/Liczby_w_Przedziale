@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Liczby_w_Przedziale/Liczby_w_Przedziale.vcxproj" Id="cf03aa6e-00ca-45f4-a68f-6e76049d478c" />
+</Solution>

@@ -161,6 +161,62 @@ def verify_integrity(file_path):
 
     return all(checks), data
 
+def generate_environment_table():
+    rows = [
+        (
+            "Dane wejściowe",
+            "Sumy SHA-256 z `environment_manifest.json` oraz fingerprinty z `Data/manifest.txt`",
+            "**Wymagane identyczne**"
+        ),
+        (
+            "Konfiguracja eksperymentu",
+            "Plik `experiment_config.json`",
+            "**Wymagane identyczne**"
+        ),
+        (
+            "Kompilator C++",
+            "MSVC v145, ISO C++20, Windows 10 SDK, tryb Release x64",
+            "**Wymagane identyczne**"
+        ),
+        (
+            "Środowisko C# / .NET",
+            "Polecenie `dotnet --version` — .NET SDK 10.0.401, tryb Release x64",
+            "**Wymagane identyczne**"
+        ),
+        (
+            "Środowisko Pythona",
+            "Polecenie `py --version` — CPython 3.14.0",
+            "**Dopuszczona różnica**"
+        ),
+        (
+            "Zależności Pythona",
+            "Plik `requirements.txt`",
+            "**Wymagane identyczne**"
+        ),
+        (
+            "System operacyjny",
+            "Windows 11 x64",
+            "**Dopuszczona różnica**"
+        ),
+        (
+            "Sprzęt (CPU / RAM)",
+            "Menedżer zadań / Informacje o systemie — 12th Gen Intel Core i7-1265U, 16 GB RAM DDR4",
+            "**Informacja opisowa**"
+        )
+    ]
+
+    report = [
+        "## 2. Środowisko i wersjonowana konfiguracja",
+        "",
+        "| Warstwa / czynnik | Wartość / polecenie / źródło dowodu | Decyzja (wymóg odtworzenia) |",
+        "|---|---|---|"
+    ]
+
+    for row in rows:
+        report.append("| " + " | ".join(row) + " |")
+
+    return "\n".join(report) + "\n"
+
 def analyze_and_generate_report(input_files, output_report="raport.md"):
     integrity_ok, integrity_data = verify_integrity(INTEGRITY_PATH)
 
@@ -269,6 +325,8 @@ def analyze_and_generate_report(input_files, output_report="raport.md"):
     md_lines = []
     md_lines.append("# Raport z analizy wydajności benchmarku\n")
     md_lines.append(f"**Data analizy:** `{analysis_date}`\n")
+
+    md_lines.append(generate_environment_table())
 
     md_lines.append("## Weryfikacja przed analizą pomiarów\n")
     md_lines.append(

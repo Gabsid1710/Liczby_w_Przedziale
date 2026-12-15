@@ -1,6 +1,19 @@
 # Raport z analizy wydajności benchmarku
 
-**Data analizy:** `2026-12-15 17:26:57`
+**Data analizy:** `2026-12-15 19:17:05`
+
+## 2. Środowisko i wersjonowana konfiguracja
+
+| Warstwa / czynnik | Wartość / polecenie / źródło dowodu | Decyzja (wymóg odtworzenia) |
+|---|---|---|
+| Dane wejściowe | Sumy SHA-256 z `environment_manifest.json` oraz fingerprinty z `Data/manifest.txt` | **Wymagane identyczne** |
+| Konfiguracja eksperymentu | Plik `experiment_config.json` | **Wymagane identyczne** |
+| Kompilator C++ | MSVC v145, ISO C++20, Windows 10 SDK, tryb Release x64 | **Wymagane identyczne** |
+| Środowisko C# / .NET | Polecenie `dotnet --version` — .NET SDK 10.0.401, tryb Release x64 | **Wymagane identyczne** |
+| Środowisko Pythona | Polecenie `py --version` — CPython 3.14.0 | **Dopuszczona różnica** |
+| Zależności Pythona | Plik `requirements.txt` | **Wymagane identyczne** |
+| System operacyjny | Windows 11 x64 | **Dopuszczona różnica** |
+| Sprzęt (CPU / RAM) | Menedżer zadań / Informacje o systemie — 12th Gen Intel Core i7-1265U, 16 GB RAM DDR4 | **Informacja opisowa** |
 
 ## Weryfikacja przed analizą pomiarów
 

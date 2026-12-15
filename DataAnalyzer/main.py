@@ -4,7 +4,13 @@ from datetime import datetime
 from pathlib import Path
 from statistics import mean, median
 import matplotlib.pyplot as plt
+import json
 
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+
+RESULTS_DIR = PROJECT_DIR / "Results"
+
+INTEGRITY_PATH = RESULTS_DIR / "integrity_results.json"
 
 def calculate_quantile(sorted_values, p):
     n = len(sorted_values)
@@ -25,6 +31,7 @@ def format_number(value):
 
 
 def generate_median_charts(report_rows, image_dir):
+
     image_dir.mkdir(parents=True, exist_ok=True)
 
     chart_paths = {}
@@ -110,9 +117,59 @@ def generate_median_charts(report_rows, image_dir):
 
     return chart_paths
 
+def verify_integrity(file_path):
+    with open(file_path, "r", encoding="utf-8") as file:
+        data = json.load(file)
 
+    checks = []
+
+    # Status całej weryfikacji
+    checks.append(data.get("verification_status") == "PASS")
+
+    # Identyfikator eksperymentu
+    checks.append(data.get("experiment_id") == "PR01")
+
+    # Skrót konfiguracji
+    config = data.get("config_sha256", {})
+    checks.append(
+        config.get("status") == "PASS"
+        and config.get("expected") == config.get("actual")
+    )
+
+    # Weryfikacja wszystkich zbiorów danych
+    datasets = data.get("datasets", {})
+
+    if not datasets:
+        checks.append(False)
+
+    for dataset in datasets.values():
+        sha = dataset.get("sha256", {})
+        fingerprint = dataset.get("fingerprint", {})
+
+        checks.append(
+            sha.get("status") == "PASS"
+            and sha.get("expected") == sha.get("actual")
+        )
+
+        checks.append(
+            fingerprint.get("status") == "PASS"
+            and fingerprint.get("expected") == fingerprint.get("actual")
+        )
+
+    # Brak błędów manifestu
+    checks.append(not data.get("manifest_errors"))
+
+    return all(checks), data
 
 def analyze_and_generate_report(input_files, output_report="raport.md"):
+    integrity_ok, integrity_data = verify_integrity(INTEGRITY_PATH)
+
+    if not integrity_ok:
+        raise ValueError(
+            "Weryfikacja integralności nie powiodła się. "
+            "Analiza statystyczna została przerwana."
+        )
+
     grouped_data = defaultdict(list)
 
     # Wczytanie plików CSV
@@ -212,6 +269,20 @@ def analyze_and_generate_report(input_files, output_report="raport.md"):
     md_lines = []
     md_lines.append("# Raport z analizy wydajności benchmarku\n")
     md_lines.append(f"**Data analizy:** `{analysis_date}`\n")
+
+    md_lines.append("## Weryfikacja przed analizą pomiarów\n")
+    md_lines.append(
+        "Przed rozpoczęciem analizy statystycznej wykonano weryfikację "
+        "integralności konfiguracji eksperymentu oraz zbiorów danych. "
+        "Sprawdzono zgodność sum kontrolnych SHA-256 i fingerprintów "
+        "z wartościami zapisanymi w manifestach.\n"
+    )
+
+    md_lines.append(
+        generate_evidence_table(
+            "PASS" if integrity_ok else "FAIL"
+        )
+    )
 
     # 1. Podstawowe statystyki czasowe
     md_lines.append("### 1. Podstawowe statystyki czasowe\n")
@@ -479,9 +550,34 @@ def analyze_and_generate_report(input_files, output_report="raport.md"):
         f"Sukces! Raport został pomyślnie zapisany w pliku '{output_path.name}'."
     )
 
+def generate_evidence_table(d01_status):
+    rows = [
+        (
+            "D01",
+            "Oba warianty otrzymały dokładnie te same dane wejściowe",
+            "`Data/manifest.txt`, `environment_manifest.json`, "
+            "`integrity_results.json`",
+            "Porównanie SHA-256 i fingerprintów",
+            d01_status
+        )
+    ]
+
+    report = [
+        "## 5. Rejestr dowodów",
+        "",
+        "| ID | Deklaracja | Dowód źródłowy | Sposób sprawdzenia | Stan |",
+        "|---|---|---|---|---|"
+    ]
+
+    for row in rows:
+        report.append("| " + " | ".join(row) + " |")
+
+    return "\n".join(report)
 
 if __name__ == "__main__":
     # Ścieżki do plików z wynikiem C++ i C#
-    input_csv_files = ["times_cpp.csv", "times_cs.csv"]
-
+    input_csv_files = [
+        RESULTS_DIR / "times_cpp.csv",
+        RESULTS_DIR / "times_cs.csv"
+    ]
     analyze_and_generate_report(input_csv_files)

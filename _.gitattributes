@@ -1,0 +1,4 @@
+# Sumy SHA-256 w environment_manifest.json zostaly policzone dla plikow z koncami linii CRLF.
+# Wymuszamy CRLF, zeby validate_data.py dawal PASS na kazdym systemie i przy kazdym ustawieniu git (autocrlf).
+Data/*.txt              text eol=crlf
+experiment_config.json  text eol=crlf

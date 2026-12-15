@@ -6,7 +6,7 @@ class Dataset { public string Name = ""; public List<Rec> Recs = new(); }
 
 static class Program
 {
-    static bool FilterRange(Rec[] data, long lo, long hi, List<long> output)
+    internal static bool FilterRange(Rec[] data, long lo, long hi, List<long> output)
     {
         if (lo > hi) return false;
         for (int i = 0; i < data.Length; i++)
@@ -15,7 +15,7 @@ static class Program
         return true;
     }
 
-    static List<Dataset> Load(string path)
+    internal static List<Dataset> Load(string path)
     {
         var sets = new List<Dataset>();
         foreach (var raw in File.ReadLines(path))
@@ -35,7 +35,7 @@ static class Program
         return sets;
     }
 
-    static bool IntervalFor(string name, out long lo, out long hi)
+    internal static bool IntervalFor(string name, out long lo, out long hi)
     {
         string t = name[(name.LastIndexOf('_') + 1)..];
         (lo, hi) = (0, 0);
@@ -48,7 +48,7 @@ static class Program
         return false;
     }
 
-    static void Main(string[] args)
+    internal static void Main(string[] args)
     {
         string dir = args.Length > 0 ? args[0] : Path.Combine("..", "..", "..", "..", "..", "Data");
         int reps = args.Length > 1 ? int.Parse(args[1]) : 200;

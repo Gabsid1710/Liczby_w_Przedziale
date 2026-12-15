@@ -10,4 +10,7 @@
 	<ItemGroup>
 		<None Include="data\**\*.txt" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
+	<ItemGroup>
+		<InternalsVisibleTo Include="Liczby_w_przedziale_cs.Tests" />
+	</ItemGroup>
 </Project>

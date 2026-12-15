@@ -1,0 +1,12 @@
+.vs/
+**/.vs/
+
+[Bb]in/
+[Oo]bj/
+x64/
+x86/
+
+# Python: srodowisko wirtualne i pliki tymczasowe
+.venv/
+__pycache__/
+*.pyc

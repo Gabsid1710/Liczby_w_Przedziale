@@ -2,7 +2,7 @@
 
 **Data analizy:** `2026-12-15 19:17:05`
 
-## 2. Środowisko i wersjonowana konfiguracja
+## 2. Środowisko i wersjonowana konfiguracja hhhh
 
 | Warstwa / czynnik | Wartość / polecenie / źródło dowodu | Decyzja (wymóg odtworzenia) |
 |---|---|---|

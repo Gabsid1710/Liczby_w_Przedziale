@@ -60,10 +60,11 @@ bool IntervalFor(const std::string& name, int64_t& lo, int64_t& hi) {
 }
 
 int main(int argc, char** argv) {
-    fs::path dir = argc > 1 ? argv[1] : "data";
+    fs::path rootDir = fs::current_path() / ".." / "..";
+    fs::path dir = argc > 1 ? argv[1] : rootDir / "Data";
     int reps = argc > 2 ? std::stoi(argv[2]) : 200;
-    std::string csvPath = argc > 3 ? argv[3] : "times_cpp.csv";
-
+    fs::path csvPath = argc > 3 ? argv[3] : rootDir / "Results" / "times_cpp.csv";
+    std::cerr << "Katalog roboczy: " << fs::current_path() << "\n";
     std::cerr << "Katalog roboczy: " << fs::current_path() << "\n";
     std::cerr << "Szukam danych w: " << fs::absolute(dir) << "\n";
 

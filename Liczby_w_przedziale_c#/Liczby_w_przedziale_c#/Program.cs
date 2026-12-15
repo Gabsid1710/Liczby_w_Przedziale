@@ -50,9 +50,9 @@ static class Program
 
     static void Main(string[] args)
     {
-        string dir = args.Length > 0 ? args[0] : "data";
+        string dir = args.Length > 0 ? args[0] : Path.Combine("..", "..", "..", "..", "..", "Data");
         int reps = args.Length > 1 ? int.Parse(args[1]) : 200;
-        string csvPath = args.Length > 2 ? args[2] : "times_cs.csv";
+        string csvPath = args.Length > 2 ? args[2] : Path.Combine("..", "..", "..", "..", "..", "Results", "times_cs.csv");
         const int warmup = 50;
 
         var sb = new StringBuilder("lang,size,dataset,rep,time_ns,result_count\n");
@@ -93,6 +93,7 @@ static class Program
                     sb.Append($"cs,{data.Length},{ds.Name},{r},{(long)((t1 - t0) * nsPerTick)},{output.Count}\n");
                 }
             }
+        Directory.CreateDirectory(Path.GetDirectoryName(csvPath)!);
         File.WriteAllText(csvPath, sb.ToString());
         Console.Error.WriteLine($"odrzucone próby: {rejected}");
         if (sink == -1) Console.WriteLine();

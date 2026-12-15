@@ -1,0 +1,46 @@
+
+{
+    "schema_version": 1,
+    "experiment_id": "PR01",
+    "seed": 20261127,
+    "sizes": [1000, 10000, 100000],
+    "match_ratios": [
+        {
+            "name": "None",
+            "percentage": 0
+        },
+        {
+            "name": "Low",
+            "percentage": 1
+        },
+        {
+            "name": "Half",
+            "percentage": 50
+        },
+        {
+            "name": "All",
+            "percentage": 100
+        }
+    ],
+    "intervals": [
+        {
+            "name": "Boundary",
+            "min": 1,
+            "max": 100
+        },
+        {
+            "name": "Negative",
+            "min": -100,
+            "max": -1
+        },
+        {
+            "name": "Single",
+            "min": 5,
+            "max": 5
+        }
+    ],
+    "value_range": {
+        "min": -10000,
+        "max": 10000
+    }
+}

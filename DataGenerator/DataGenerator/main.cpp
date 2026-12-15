@@ -231,6 +231,13 @@ int main()
 
         std::mt19937 generator(config.seed);
 
+        std::ofstream manifest("Data/manifest.txt");
+
+        if (!manifest.is_open())
+        {
+            throw std::runtime_error("Could not create manifest file");
+        }
+
         for (std::size_t size : config.sizes)
         {
             std::ofstream file(
@@ -277,15 +284,6 @@ int main()
 
             file.close();
 
-            std::ofstream manifest(
-                "Data/manifest.txt",
-                std::ios::app);
-
-            if (!manifest.is_open())
-            {
-                throw std::runtime_error(
-                    "Could not open manifest file");
-            }
 
             manifest << "data_" << size << ".txt;"
                 << fingerprint(all_records) << '\n';

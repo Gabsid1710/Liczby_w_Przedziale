@@ -1,0 +1,54 @@
+{
+    "verification_status": "PASS",
+    "experiment_id": "PR01",
+    "config_sha256": {
+        "expected": "7f479f0d685f7498d4e0cb61ba8123135acf29f234b3785a3a7c92b58288374a",
+        "actual": "7f479f0d685f7498d4e0cb61ba8123135acf29f234b3785a3a7c92b58288374a",
+        "status": "PASS"
+    },
+    "datasets": {
+        "data_1000.txt": {
+            "sha256": {
+                "expected": "f58582f98f018b7263e6c2e5eebf920224b94108d9db23d5b956d8c84058af06",
+                "actual": "f58582f98f018b7263e6c2e5eebf920224b94108d9db23d5b956d8c84058af06",
+                "status": "PASS",
+                "error": null
+            },
+            "fingerprint": {
+                "expected": 15093686695709866466,
+                "actual": 15093686695709866466,
+                "status": "PASS",
+                "error": null
+            }
+        },
+        "data_10000.txt": {
+            "sha256": {
+                "expected": "6ee2252b7ecff3d7842f43ca9a4b2e72086663b268a5101d59d9ead5465501ba",
+                "actual": "6ee2252b7ecff3d7842f43ca9a4b2e72086663b268a5101d59d9ead5465501ba",
+                "status": "PASS",
+                "error": null
+            },
+            "fingerprint": {
+                "expected": 14015699329120862442,
+                "actual": 14015699329120862442,
+                "status": "PASS",
+                "error": null
+            }
+        },
+        "data_100000.txt": {
+            "sha256": {
+                "expected": "882daea6a604309abd15dbef403fa36d82ba85b7f30729b28aaafae119f0e066",
+                "actual": "882daea6a604309abd15dbef403fa36d82ba85b7f30729b28aaafae119f0e066",
+                "status": "PASS",
+                "error": null
+            },
+            "fingerprint": {
+                "expected": 9210265086408476162,
+                "actual": 9210265086408476162,
+                "status": "PASS",
+                "error": null
+            }
+        }
+    },
+    "manifest_errors": []
+}

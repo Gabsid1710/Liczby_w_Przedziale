@@ -55,10 +55,10 @@ static class Program
         string csvPath = args.Length > 2 ? args[2] : Path.Combine("..", "..", "..", "..", "..", "Results", "times_cs.csv");
         const int warmup = 50;
 
-        var sb = new StringBuilder("lang,size,dataset,rep,time_ns,result_count\n");
+        var sb = new StringBuilder("lang,size,dataset,rep,time_ns,result_count,correct\n");
         double nsPerTick = 1e9 / Stopwatch.Frequency;
         long sink = 0; int rejected = 0;
-
+        
         var files = Directory.GetFiles(dir, "*.txt")
                              .Where(f => Path.GetFileName(f) != "manifest.txt").OrderBy(f => f);
         foreach (var f in files)
@@ -90,7 +90,7 @@ static class Program
                         }
                     if (!ok || k != output.Count) { rejected++; continue; }
 
-                    sb.Append($"cs,{data.Length},{ds.Name},{r},{(long)((t1 - t0) * nsPerTick)},{output.Count}\n");
+                    sb.Append($"cs,{data.Length},{ds.Name},{r},{(long)((t1 - t0) * nsPerTick)},{output.Count},true\n");
                 }
             }
         Directory.CreateDirectory(Path.GetDirectoryName(csvPath)!);

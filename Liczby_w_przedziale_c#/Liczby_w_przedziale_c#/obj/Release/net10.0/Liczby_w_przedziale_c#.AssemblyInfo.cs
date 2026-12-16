@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Liczby_w_przedziale_c#")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+17653e996db65d77749fc9372fef8c6b7b128ad9")]
 [assembly: System.Reflection.AssemblyProductAttribute("Liczby_w_przedziale_c#")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Liczby_w_przedziale_c#")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

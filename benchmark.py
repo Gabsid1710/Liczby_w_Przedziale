@@ -57,7 +57,7 @@ LOG_PATH = RESULTS_DIR / "benchmark_run.log"
 ENV_PATH = RESULTS_DIR / "benchmark_environment.json"
 FINAL_REPORT = ROOT / "Raport.md"
 
-CSV_HEADER = ["lang", "size", "dataset", "rep", "time_ns", "result_count"]
+CSV_HEADER = ["lang", "size", "dataset", "rep", "time_ns", "result_count", "correct"]
 DEFAULT_REPS = 200
 IGNORED_DIRS = {"bin", "obj", "x64", "x86", ".vs", "Debug", "Release"}
 
@@ -472,7 +472,7 @@ def check_csv(path: Path, lang: str, reps: int,
         if header != CSV_HEADER:
             raise PipelineError(f"{path.name}: zły nagłówek {header}, oczekiwano {CSV_HEADER}.")
         for line_no, row in enumerate(reader, start=2):
-            if len(row) != 6 or row[0] != lang:
+            if len(row) != 7 or row[0] != lang:
                 raise PipelineError(f"{path.name}, linia {line_no}: nieprawidłowy wiersz {row}.")
             try:
                 size, rep, time_ns, count = int(row[1]), int(row[3]), int(row[4]), int(row[5])

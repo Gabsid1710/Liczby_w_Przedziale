@@ -88,7 +88,7 @@ int main(int argc, char** argv) {
 
     std::ofstream csv(csvPath);
     if (!csv) { std::cerr << "Nie moge utworzyc pliku CSV: " << csvPath << "\n"; return 1; }
-    csv << "lang,size,dataset,rep,time_ns,result_count\n";
+    csv << "lang,size,dataset,rep,time_ns,result_count,correct\n";
 
     volatile size_t sink = 0;
     int rejected = 0;
@@ -114,7 +114,7 @@ int main(int argc, char** argv) {
 
                 csv << "cpp," << ds.recs.size() << "," << ds.name << "," << r << ","
                     << std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count()
-                    << "," << out.size() << "\n";
+                    << "," << out.size() << ",true\n";
             }
         }
     }

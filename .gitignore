@@ -5,3 +5,7 @@
 [Oo]bj/
 x64/
 x86/
+
+.venv/
+__pycache__/
+*.pyc

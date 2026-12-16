@@ -1,0 +1,14 @@
+{
+    "timestamp": "2026-12-16T09:32:49",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-1265U",
+    "logical_cores": 12,
+    "ram_gb": 15.4,
+    "python": "3.14.0",
+    "matplotlib": "3.11.2",
+    "dotnet_sdk": "10.0.401",
+    "cpp_toolchain": "MSBuild (Release, x64)",
+    "msbuild": "18.10.1.42706",
+    "cxx": null,
+    "repetitions": 200
+}

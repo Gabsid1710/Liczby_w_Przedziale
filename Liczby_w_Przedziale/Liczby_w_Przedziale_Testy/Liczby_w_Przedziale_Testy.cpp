@@ -216,7 +216,7 @@ TEST(Integration_Main_ProducesCorrectCsv) {
     CHECK(RunMain({td.path.string(), std::to_string(reps), csv}) == 0);
 
     auto lines = ReadLines(csv);
-    CHECK(!lines.empty() && lines[0] == "lang,size,dataset,rep,time_ns,result_count");
+    CHECK(!lines.empty() && lines[0] == "lang,size,dataset,rep,time_ns,result_count,correct");
     CHECK(lines.size() == 1 + 4 * reps);
 
     std::map<std::string, std::pair<int, int>> expected = {   // dataset -> {rozmiar, trafienia}
@@ -225,7 +225,7 @@ TEST(Integration_Main_ProducesCorrectCsv) {
     std::map<std::string, int> seen;
     for (size_t i = 1; i < lines.size(); ++i) {
         auto c = Split(lines[i], ',');
-        CHECK(c.size() == 6 && c[0] == "cpp");
+        CHECK(c.size() == 7 && c[0] == "cpp");
         CHECK(expected.count(c[2]) == 1);
         CHECK(std::stoi(c[1]) == expected[c[2]].first);
         CHECK(std::stoi(c[5]) == expected[c[2]].second);
@@ -252,7 +252,7 @@ TEST(Integration_Main_DefaultPaths_RelativeToWorkingDirectory) {
     auto lines = ReadLines(root / "Results" / "times_cpp.csv");
     CHECK(lines.size() == 1 + 200);                       // domyslnie 200 powtorzen
     auto c = Split(lines[1], ',');
-    CHECK(c.size() == 6 && c[2] == "Half_Boundary" && c[5] == "2");
+    CHECK(c.size() == 7 && c[2] == "Half_Boundary" && c[5] == "2");
 }
 TEST(Integration_Main_EmptyFile_OnlyHeader) {
     TempDir td;

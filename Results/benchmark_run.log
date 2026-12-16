@@ -1,0 +1,193 @@
+
+========================================================================
+[1] Środowisko
+========================================================================
+Data uruchomienia: 2026-12-16 09:32:49
+Katalog repo:      C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale
+      timestamp: 2026-12-16T09:32:49
+             os: Windows-11-10.0.26300-SP0
+            cpu: 12th Gen Intel(R) Core(TM) i7-1265U
+  logical_cores: 12
+         ram_gb: 15.4
+         python: 3.14.0
+     matplotlib: 3.11.2
+     dotnet_sdk: 10.0.401
+  cpp_toolchain: MSBuild (Release, x64)
+        msbuild: 18.10.1.42706
+            cxx: None
+    repetitions: 200
+
+========================================================================
+[2] Walidacja danych (validate_data.py)
+========================================================================
+$ C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\.venv\Scripts\python.exe C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\validate_data.py
+    
+    ========== WERYFIKACJA INTEGRALNOŚCI ==========
+    
+    SHA-256 konfiguracji: PASS
+    
+    data_1000.txt
+      SHA-256:    PASS
+      Fingerprint: PASS
+    
+    data_10000.txt
+      SHA-256:    PASS
+      Fingerprint: PASS
+    
+    data_100000.txt
+      SHA-256:    PASS
+      Fingerprint: PASS
+    
+    ===============================================
+    WYNIK WERYFIKACJI: PASS
+    Zapisano raport: integrity_results.json
+    ===============================================
+>>> Dane zgodne z wygenerowanymi (verification_status = PASS)
+
+========================================================================
+[3] Kompilacja C++ (Release x64)
+========================================================================
+Kompilacja MSBuild: C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe
+$ C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\Liczby_w_Przedziale\Liczby_w_Przedziale\Liczby_w_Przedziale.vcxproj /nologo /v:minimal /m /p:Configuration=Release /p:Platform=x64 /p:OutDir=C:/Users/ADMINI~1/AppData/Local/Temp/lwp_bench_cut2l87s/cpp/
+    
+      Trwa generowanie kodu
+      Previous IPDB and IOBJ mismatch, fall back to full compilation.
+      All 890 functions were compiled because no usable IPDB/IOBJ from previous compilation was found.
+      Zakończono generowanie kodu
+      Liczby_w_Przedziale.vcxproj -> C:\Users\Administrator\AppData\Local\Temp\lwp_bench_cut2l87s\cpp\Liczby_w_Przedziale.exe
+$ C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\Liczby_w_Przedziale\Liczby_w_Przedziale_Testy\Liczby_w_Przedziale_Testy.vcxproj /nologo /v:minimal /m /p:Configuration=Release /p:Platform=x64 /p:OutDir=C:/Users/ADMINI~1/AppData/Local/Temp/lwp_bench_cut2l87s/cpp/
+    
+      Trwa generowanie kodu
+      0 of 1559 functions ( 0.0%) were compiled, the rest were copied from previous compilation.
+        0 functions were new in current compilation
+        0 functions had inline decision re-evaluated but remain unchanged
+      Zakończono generowanie kodu
+      Liczby_w_Przedziale_Testy.vcxproj -> C:\Users\Administrator\AppData\Local\Temp\lwp_bench_cut2l87s\cpp\Liczby_w_Przedziale_Testy.exe
+
+========================================================================
+[4] Testy C++
+========================================================================
+$ C:\Users\ADMINI~1\AppData\Local\Temp\lwp_bench_cut2l87s\cpp\Liczby_w_Przedziale_Testy.exe
+    [ PASS ] Unit_Example_FromTask
+    [ PASS ] Unit_LowerBoundary_Included
+    [ PASS ] Unit_UpperBoundary_Included
+    [ PASS ] Unit_JustOutsideBoundaries_Excluded
+    [ PASS ] Unit_SingleElementInterval_ExactValueOnly
+    [ PASS ] Unit_NegativeNumbers
+    [ PASS ] Unit_IntervalSpanningZero
+    [ PASS ] Unit_EmptyInput_EmptyResult
+    [ PASS ] Unit_NoHits_EmptyResult
+    [ PASS ] Unit_AllHits
+    [ PASS ] Unit_HalfHits
+    [ PASS ] Unit_InputOrderPreserved_UnsortedIds
+    [ PASS ] Unit_ReturnsIds_NotValues
+    [ PASS ] Unit_DuplicateValues_AllReturned
+    [ PASS ] Unit_ExtremeInt64Values
+    [ PASS ] Unit_FilterRange_ReturnsTrueForValidInterval
+    [ PASS ] Unit_IntervalFor_KnownTypes
+    [ PASS ] Unit_LoadFile_TwoDatasets
+    [ PASS ] Unit_LoadFile_CrlfBlankLinesAndSpaces
+    [ PASS ] Unit_LoadFile_SkipsLineWithoutCommaAndRecordBeforeHeader
+    [ PASS ] Integration_FileToFilter_Pipeline
+    [ PASS ] Integration_LargeGeneratedFile_ExpectedHits
+    [ PASS ] Integration_Main_ProducesCorrectCsv
+    [ PASS ] Integration_Main_DefaultPaths_RelativeToWorkingDirectory
+    [ PASS ] Integration_Main_EmptyFile_OnlyHeader
+    [ PASS ] Negative_InvalidInterval_LoGreaterThanHi_Rejected
+    [ PASS ] Negative_LoadFile_MissingFile_ReturnsEmpty
+    [ PASS ] Negative_LoadFile_MalformedNumbers_SkippedWithMessage
+    [ PASS ] Negative_LoadFile_EmptyFile_NoDatasets
+    [ PASS ] Negative_LoadFile_HeaderWithoutDatasetKeyword_Ignored
+    [ PASS ] Negative_IntervalFor_UnknownName_False
+    [ PASS ] Negative_Main_MissingDataDirectory_ReturnsError
+    [ PASS ] Negative_Main_EmptyDirectory_ReturnsError
+    [ PASS ] Negative_Main_OnlyManifest_ReturnsError
+    [ PASS ] Negative_Main_ResultsFolderMissing_ReturnsError
+    [ PASS ] Negative_Main_CsvParentIsFile_ReturnsError
+    [ PASS ] Negative_Main_NonNumericReps_Throws
+    [ PASS ] Negative_Main_ZeroReps_OnlyHeader
+    [ PASS ] Negative_Main_UnknownIntervalSkipped_NoRows
+    
+    Wynik: 39 zaliczonych, 0 niezaliczonych
+>>> Testy C++: 39 zaliczonych, 0 niezaliczonych
+
+========================================================================
+[5] Testy C#
+========================================================================
+$ C:\Program Files\dotnet\dotnet.EXE test C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\Liczby_w_przedziale_c#\Liczby_w_przedziale_cs.Tests\Liczby_w_przedziale_cs.Tests.csproj -c Release --nologo
+      Determining projects to restore...
+      All projects are up-to-date for restore.
+      Liczby_w_przedziale_c# -> C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\Liczby_w_przedziale_c#\Liczby_w_przedziale_c#\bin\Release\net10.0\Liczby_w_przedziale_c#.dll
+      Liczby_w_przedziale_cs.Tests -> C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\Liczby_w_przedziale_c#\Liczby_w_przedziale_cs.Tests\bin\Release\net10.0\Liczby_w_przedziale_cs.Tests.dll
+    Test run for C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\Liczby_w_przedziale_c#\Liczby_w_przedziale_cs.Tests\bin\Release\net10.0\Liczby_w_przedziale_cs.Tests.dll (.NETCoreApp,Version=v10.0)
+    A total of 1 test files matched the specified pattern.
+    
+    Passed!  - Failed:     0, Passed:    51, Skipped:     0, Total:    51, Duration: 91 ms - Liczby_w_przedziale_cs.Tests.dll (net10.0)
+>>> Testy C#: zakończone powodzeniem (51 testów)
+
+========================================================================
+[6] Kompilacja C# (Release)
+========================================================================
+$ C:\Program Files\dotnet\dotnet.EXE build C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\Liczby_w_przedziale_c#\Liczby_w_przedziale_c#\Liczby_w_przedziale_c#.csproj -c Release --nologo
+      Determining projects to restore...
+      All projects are up-to-date for restore.
+      Liczby_w_przedziale_c# -> C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\Liczby_w_przedziale_c#\Liczby_w_przedziale_c#\bin\Release\net10.0\Liczby_w_przedziale_c#.dll
+    
+    Build succeeded.
+        0 Warning(s)
+        0 Error(s)
+    
+    Time Elapsed 00:00:00.84
+Pomiar: nie uruchamiaj w tym czasie innych ciężkich programów.
+
+========================================================================
+[7] Pomiar: program C++
+========================================================================
+$ C:\Users\ADMINI~1\AppData\Local\Temp\lwp_bench_cut2l87s\cpp\Liczby_w_Przedziale.exe C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\Data 200 C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\Results\times_cpp.csv
+    Katalog roboczy: "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\lwp_bench_cut2l87s"
+    Katalog roboczy: "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\lwp_bench_cut2l87s"
+    Szukam danych w: "C:\\Users\\Administrator\\Desktop\\Programowanie\\Liczby_w_Przedziale\\Data"
+    Przetwarzam: data_1000.txt
+    Przetwarzam: data_10000.txt
+    Przetwarzam: data_100000.txt
+    Gotowe. Odrzucone proby: 0
+    Wynik: "C:\\Users\\Administrator\\Desktop\\Programowanie\\Liczby_w_Przedziale\\Results\\times_cpp.csv"
+
+========================================================================
+[8] Pomiar: program C#
+========================================================================
+$ C:\Program Files\dotnet\dotnet.EXE run --project C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\Liczby_w_przedziale_c#\Liczby_w_przedziale_c#\Liczby_w_przedziale_c#.csproj -c Release --no-build -- C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\Data 200 C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\Results\times_cs.csv
+    odrzucone próby: 0
+
+========================================================================
+[9] Kontrola wyników (CSV vs Data/)
+========================================================================
+Liczę oczekiwane wyniki niezależnie, wprost z plików danych...
+>>> times_cpp.csv: 7200 wierszy, 36 zestawów, wszystkie result_count zgodne
+>>> times_cs.csv: 7200 wierszy, 36 zestawów, wszystkie result_count zgodne
+
+========================================================================
+[10] Analiza (DataAnalyzer) -> Raport.md
+========================================================================
+$ C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\.venv\Scripts\python.exe C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\DataAnalyzer\main.py
+    Sukces! Raport został pomyślnie zapisany w pliku 'raport.md'.
+>>> Raport zapisany: C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\Raport.md
+
+========================================================================
+PODSUMOWANIE
+========================================================================
+ 1. Środowisko                         OK             0.6 s
+ 2. Walidacja danych (validate_data.py) OK             0.8 s
+ 3. Kompilacja C++ (Release x64)       OK             2.5 s
+ 4. Testy C++                          OK             0.2 s
+ 5. Testy C#                           OK             2.0 s
+ 6. Kompilacja C# (Release)            OK             1.0 s
+ 7. Pomiar: program C++                OK             1.8 s
+ 8. Pomiar: program C#                 OK             2.8 s
+ 9. Kontrola wyników (CSV vs Data/)    OK             0.3 s
+10. Analiza (DataAnalyzer) -> Raport.md OK             1.9 s
+------------------------------------------------------------------------
+WYNIK: SUKCES (14 s)
+Raport końcowy: C:\Users\Administrator\Desktop\Programowanie\Liczby_w_Przedziale\Raport.md
+Surowe czasy:   Results\times_cpp.csv, Results\times_cs.csv
+Log / sprzęt:   Results\benchmark_run.log, Results\benchmark_environment.json

@@ -57,7 +57,7 @@ public class IntegrationTests
         RunMain(td.DirPath, reps.ToString(), td.At("out.csv"));
 
         var lines = File.ReadAllLines(td.At("out.csv"));
-        Assert.Equal("lang,size,dataset,rep,time_ns,result_count", lines[0]);
+        Assert.Equal("lang,size,dataset,rep,time_ns,result_count,correct", lines[0]);
         Assert.Equal(1 + 4 * reps, lines.Length);
 
         var expected = new Dictionary<string, (int size, int hits)>
@@ -69,7 +69,7 @@ public class IntegrationTests
         foreach (var line in lines.Skip(1))
         {
             var c = line.Split(',');
-            Assert.Equal(6, c.Length);
+            Assert.Equal(7, c.Length);
             Assert.Equal("cs", c[0]);
             Assert.True(expected.ContainsKey(c[2]));
             Assert.Equal(expected[c[2]].size, int.Parse(c[1], CultureInfo.InvariantCulture));

@@ -471,7 +471,7 @@ def generate_ai_usage_section():
         "- sprawdzano proponowane zmiany bezpośrednio w plikach projektu,\n",
         "- wygenerowany kod uruchamiano i weryfikowano za pomocą testów,\n",
         "- dokumentację porównywano z aktualną implementacją,\n",
-        "- wartości liczbowe w raporcie pochodziły z automatycznej analizy surowych danych,\n"
+        "- wartości liczbowe w raporcie pochodziły z automatycznej analizy surowych danych.\n",
 
         "### 8.6. Rola AI w projekcie\n",
         "Wykorzystanie AI pozwoliło usprawnić analizę dokumentacji, ograniczyć czas potrzebny na przygotowywanie materiałów technicznych, szybciej identyfikować potencjalne problemy oraz ułatwić współpracę pomiędzy członkami zespołu.\n",
@@ -704,8 +704,8 @@ def analyze_and_generate_report(input_files, output_report="raport.md"):
         "- Górna granica = Q3 + 1,5 × IQR\n"
     )
 
-    # 3.1. Podsumowanie wartości odstających
-    md_lines.append("#### 3.1. Podsumowanie\n")
+    # 5.3.1. Podsumowanie wartości odstających
+    md_lines.append("#### 5.3.1. Podsumowanie\n")
 
     for size in sorted(set(row["size"] for row in report_rows)):
         md_lines.append(f"##### Rozmiar danych: {size} rekordów\n")

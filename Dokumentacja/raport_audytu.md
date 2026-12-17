@@ -4,188 +4,113 @@
 |---|---|
 | **Audytor** | Kasjopeja, Perseusz |
 | **Autorzy projektu** | Wenus, Deimos |
-| **Data audytu** | 2026-12-16 |
-| **Przedmiot** | archiwum ZIP z projektem, wyniki `benchmark_20261213_152044_640937.csv` |
+| **Data audytu** | 2026-12-17 |
+| **Przedmiot** | archiwum ZIP z projektem |
+| **Zakres** | eksport do PDF, tabele w raporcie, README, zależności, testy jednostkowe |
 | **Decyzja** | **Do poprawy przed oddaniem** |
 
 ## 1. Podsumowanie
 
-Algorytm działa poprawnie w obu językach, a liczby w raporcie zgadzają się z surowymi danymi. Główny wniosek, że C# był szybszy w badanych przypadkach, pozostaje w mocy.
+W sprawdzonym zakresie są do poprawy dwie rzeczy poważne i trzy drobne. Najważniejsze są błędy w PDF, gdzie część liczb jest rozbita na dwie linie, oraz brak wymaganego polecenia Pandoc. Zadanie wymienia jakość PDF wśród kryteriów dobrej oceny.
 
-Przed oddaniem trzeba jednak:
+Poprawki nie wymagają zmian w algorytmie ani powtarzania pomiarów.
 
-1. **usunąć dane osobowe** z logu i plików `.pyc`;
-2. **powtórzyć pomiary C#** po poprawieniu rozgrzewki, bo obecne czasy obejmują niezoptymalizowany kod;
-3. **uzupełnić brakujące wymagania**: odczyt tekstu z pliku i polecenie eksportu do PDF;
-4. **naprawić PDF**, w którym część liczb jest rozbita na dwie linie.
+## 2. Lista ustaleń
 
-## 2. Co sprawdzono i jest poprawne
-
-| Sprawdzenie | Wynik |
-|---|---|
-| Testy Pythona | 13 z 13 przechodzi |
-| Algorytm w Pythonie: 200 000 losowych tekstów, porównanie z niezależnym wzorcem | brak różnic |
-| Algorytm w C#: 20 000 losowych tekstów, porównanie z niezależnym wzorcem | brak różnic |
-| `expected_positions` we wszystkich 24 przypadkach | zgodne z niezależnym wzorcem |
-| Kompletność CSV | 1440 prób, po 30 na przypadek i język, wszystkie `correct=True` |
-| 447 wartości w tabelach 6.2–6.4 przeliczonych z CSV | wszystkie zgodne |
-| Odtworzenie danych przez `generate_data.py` | plik identyczny, SHA-256 zgodne z raportem |
-
-**Ograniczenia audytu.** Sprawdzenia wykonano na Linuksie, z Pythonem 3.13 i .NET 10 zamiast .NET 9. Testów xUnit nie uruchomiono, bo nie było dostępu do pakietów NuGet. Przy sprawdzaniu korzystano z narzędzia AI.
-
-## 3. Lista ustaleń
-
-Klasy: **krytyczne** (zatrzymuje oddanie), **poważne** (wymaganie lub deklaracja bez pełnego wsparcia), **drobne** (utrudnia odbiór, nie zmienia wyniku).
+Klasy: **poważne** (wymaganie niespełnione lub wynik można źle odczytać), **drobne** (utrudnia odbiór albo utrzymanie projektu, nie zmienia wyników).
 
 | ID | Ustalenie | Klasa | Stan |
 |---|---|---|---|
-| A-01 | Dane osobowe w paczce | krytyczne | otwarte |
-| A-02 | Za krótka rozgrzewka C# | poważne | otwarte |
-| A-03 | Brak odczytu z pliku, atrapy w `Program.cs` | poważne | otwarte |
-| A-04 | „Kołowa” walidacja i luka w danych | poważne | otwarte |
-| A-05 | Brak polecenia Pandoc | poważne | otwarte |
-| A-06 | Rozbite liczby w PDF | poważne | otwarte |
-| A-07 | README nie wymienia .NET 9 | poważne | otwarte |
-| A-08 | Luki w testach jednostkowych | drobne | otwarte |
-| A-09 | Pozostałe błędy składu PDF | drobne | otwarte |
-| A-10 | `matplotlib` bez generatora wykresów | drobne | otwarte |
-| A-11 | Nieścisłości w opisie metody | drobne | otwarte |
+| A-01 | Błędy w PDF po eksporcie z Pandoc | poważne | otwarte |
+| A-02 | Tabele rozcięte między stronami i niejednolite | drobne | otwarte |
+| A-03 | Brak polecenia Pandoc w README | poważne | otwarte |
+| A-04 | Zbędny `requirements.txt` i `matplotlib` | drobne | otwarte |
+| A-05 | Brakujące przypadki w testach | drobne | otwarte |
 
-## 4. Szczegóły ustaleń
+## 3. Szczegóły ustaleń
 
-### A-01. Dane osobowe w paczce (krytyczne)
+### A-01. Błędy w PDF po eksporcie z Pandoc (poważne)
 
-- **Lokalizacja:** `benchmarks/data/results/benchmark_log_20261213_2.txt` (dwa miejsca) oraz pliki w `src/python/__pycache__/`.
-- **Dowód:** zapisano w nich pełną ścieżkę `C:\Users\[nazwa użytkownika]\Desktop\...`. Nazwa użytkownika wygląda na imię.
-- **Skutek:** paczka ujawnia dane osobowe i prywatną ścieżkę, mimo że autorzy podpisują się kryptonimami.
-- **Jak naprawić:**
-  - usunąć katalog `__pycache__`, który i tak nie powinien trafić do paczki;
-  - w logu zastąpić początek ścieżki znacznikiem `<PROJEKT>` i zaznaczyć, że to jedyna zmiana;
-  - w `run_benchmark.py` i `generate_data.py` wypisywać ścieżki względne;
-  - zadbać o to samo w wyjściu `dotnet build`, które też trafia do logu.
+- **Lokalizacja:** `raport.pdf`, strony 3 i 8–10, oraz odpowiadające im miejsca w `raport.md`.
+- **Skutek:** kwartyle w tabeli można odczytać błędnie, a podpisy i Wykres 2 są nieczytelne lub mylące.
 
-**Warunek zamknięcia:** wyszukanie nazwy użytkownika we wszystkich plikach paczki nie daje wyników. Log jest zapisany w UTF-16, więc zwykłe wyszukiwanie może go pominąć.
-
-### A-02. Za krótka rozgrzewka C# (poważne)
-
-- **Lokalizacja:** `Program.cs`, wiersze 95–101; `ROZGRZEWKI = 100` w `run_benchmark.py`.
-- **Dowód:** algorytm ma złożoność O(n), ale w wynikach C# czas prawie nie rośnie między 1000 a 10 000 znaków:
-
-| Wariant `slowo_koniec` | 1 000 | 10 000 | 100 000 |
-|---|---:|---:|---:|
-| Python, mediana [µs] | 26,750 | 279,550 | 3 210,950 |
-| C#, mediana [µs] | 3,200 | 7,150 | 47,250 |
-
-- **Przyczyna:** .NET najpierw wykonuje kod w wersji niezoptymalizowanej, a w pełni optymalizuje go dopiero po pewnym czasie, w tle. Sto wywołań dla krótkiego tekstu trwa poniżej milisekundy, więc optymalizacja nie zdąży się zakończyć.
-
-Potwierdza to próba kontrolna na innym komputerze (mediany C# dla `slowo_na_koncu`, w µs):
-
-| Rozgrzewka | 1 000 | 10 000 | 100 000 |
-|---|---:|---:|---:|
-| obecna, 100 wywołań | 6,29 | 11,36 | 57,44 |
-| czasowa, 5 rund po 500 ms | 0,44 | 3,90 | 38,53 |
-
-- **Skutek:** czasy C# są zawyżone, najmocniej dla 1000 znaków. Redukcje 81,72–92,86% dla tej długości są prawdopodobnie zaniżone. Kierunek wniosku się nie zmienia.
-- **Jak naprawić:** przed pierwszym pomiarem rozgrzać algorytm na wszystkich przypadkach, licząc czas zamiast wywołań:
-
-```csharp
-for (int runda = 0; runda < 5; runda++)
-{
-    Stopwatch zegar = Stopwatch.StartNew();
-
-    while (zegar.ElapsedMilliseconds < 500)
-    {
-        foreach (Przypadek p in dane.Cases)
-        {
-            _ = WordSearchAlgorithm.FindWordCore(p.Text, p.Pattern);
-        }
-    }
-
-    // Czas na zakończenie optymalizacji w tle.
-    Thread.Sleep(200);
-}
-```
-
-**Warunek zamknięcia:** nowy przebieg z nowym plikiem CSV, w którym czas C# rośnie w przybliżeniu proporcjonalnie do długości tekstu. Tabele, wykresy i wnioski przeliczone z nowych danych. Starego CSV nie należy nadpisywać.
-
-### A-03. Brak odczytu z pliku, atrapy w `Program.cs` (poważne)
-
-- **Lokalizacja:** `Program.cs`, wiersze 30–37; `word_search.py`, który nie ma punktu wejścia.
-- **Dowód:** zadanie mówi o tekście „z pliku”, ale programu nie da się uruchomić na własnym pliku. C# po podaniu `plik.txt kot` ignoruje argumenty i wypisuje „Aplikacja C# została uruchomiona poprawnie”. Tryb `--test` wypisuje tylko „Tryb testowy zostanie uruchomiony po przygotowaniu testów”.
-- **Skutek:** wymaganie nie jest spełnione, a komunikat sugeruje sukces, choć nic nie zostało wykonane.
-- **Jak naprawić:** dodać w obu językach uruchamianie z argumentami `plik wzorzec`, opisać je w README i usunąć atrapy.
-
-W Pythonie plik trzeba otworzyć z `newline=""`. Domyślny `open()` zamienia `\r\n` na `\n`, co zmienia indeksy i łamie regułę, że CR nie jest separatorem:
-
-```python
-with open(sciezka, encoding="ascii", newline="") as plik:
-    tekst = plik.read()
-```
-
-| Odczyt pliku `kot\r\nkot`, wzorzec `kot` | Wynik | Ocena |
+| Problem | Strona | Jak naprawić |
 |---|---|---|
-| domyślny `open()` | `[0, 4]` | błędny |
-| `open(..., newline="")` | `[5]` | poprawny |
+| W tabeli median Pythona wartości Q1 i Q3 dla 100 000 znaków są rozbite na dwie linie: zamiast `2 715,700` widać `2`, a pod spodem `715,700` | 8 | Dodać do polecenia `--columns=200` (A-03) |
+| Wykresy mają po dwa podpisy: „Wykres 1 – …” i automatyczny „Rysunek 1: …” | 9–10 | Usunąć z `raport.md` ręczne wiersze „Wykres 1 – …” i „Wykres 2 – …” |
+| Podpis „Wykres 2” jest na innej stronie niż sam wykres | 9–10 | Jak wyżej |
+| Opisy osi i legenda skrótów na Wykresie 2 są za małe | 10 | Ułożyć trzy panele jeden pod drugim z większą czcionką albo usunąć wykres, bo te same mediany są w tabeli 6.4 |
+| Złożoność wyświetla się jako „(O(n))” zamiast wzoru | 3 | Zapisać `$O(n)$` i `$n$` zamiast `\(O(n)\)` i `\(n\)` |
 
-**Warunek zamknięcia:** oba programy dają te same pozycje dla tego samego pliku z końcami linii `\r\n`.
+**Warunek zamknięcia:** nowy PDF przejrzany strona po stronie, bez żadnego z powyższych problemów.
 
-### A-04. „Kołowa” walidacja i luka w danych (poważne)
+### A-02. Tabele rozcięte między stronami i niejednolite (drobne)
 
-- **Lokalizacja:** `generate_data.py`, funkcje `znajdz_oczekiwane_pozycje` (wiersze 144–200) i `generuj_przypadki`.
-- **Dowód 1:** `expected_positions` liczy trzecia kopia tego samego algorytmu. PASS oznacza więc tylko, że trzy kopie są zgodne.
-- **Dowód 2:** w żadnym z 24 przypadków nie ma słowa o długości wzorca, które się od niego różni. Implementacja porównująca wyłącznie długości słów też dostałaby PASS.
-- **Dowód 3:** warianty `brak_trafien` i `fragmenty_dluzszych_slow` to jedno słowo długości całego tekstu, np. 100 000 liter. Nie przypominają zwykłego tekstu.
-- **Skutek:** walidacja nie wykryłaby części błędów, a wyniki słabo opisują typowe teksty. Obecne wyniki są poprawne, co potwierdzono osobno w punkcie 2.
-- **Jak naprawić:** zastąpić funkcję niezależnym wzorcem odniesienia. Wyrażeń regularnych wolno użyć tylko w generatorze i testach, nie w algorytmie:
+- **Lokalizacja:** `raport.pdf`, strony 6–9; `raport.md`, sekcje 6.2–6.4.
+- **Dowód:**
+  - trzy tabele są rozcięte: mediany C# (strony 6–7), mediany Pythona (7–8) i porównanie median (8–9);
+  - tabele median C# i Pythona mają te same kolumny, ale różne szerokości: pierwsza jest wąska i wyśrodkowana, druga rozciągnięta na całą stronę;
+  - na dole strony 7 zostaje nagłówek „Mediany i miary rozrzutu — Python” z dwoma wierszami tabeli.
+- **Skutek:** trudno porównać wyniki obu języków.
+- **Jak naprawić:**
 
-```python
-import re
+1. W sekcjach 6.2 i 6.3 zastąpić cztery tabele dwiema, po jednej na język:
 
-SEP = r" \t\n.,;:!?"
-
-def oracle(tekst, wzorzec):
-    rx = rf"(?<![^{SEP}]){re.escape(wzorzec)}(?![^{SEP}])"
-    return [m.start() for m in re.finditer(rx, tekst)]
+```markdown
+| Wariant | Długość | Min | Mediana | IQR | Max |
+|:---|---:|---:|---:|---:|---:|
+| brak_trafien | 1 000 | 4,600 | 4,900 | 0,200 | 18,400 |
 ```
 
-Wypełnienie tekstów warto budować z wielu słów różnej długości, w tym ośmioliterowych, np. `algorytx`.
+2. Przed nagłówkami 6.2, 6.3 i 6.4 wstawić `\newpage`, żeby każda tabela zaczynała się na nowej stronie.
+3. W sekcji 4.4 dopisać, że średnie, kwartyle i liczba wartości odstających są w logu benchmarku. Sekcja 7.3 powołuje się na liczbę wartości odstających, której w nowych tabelach nie będzie.
 
-**Warunek zamknięcia:** dane wygenerowane ponownie, a pomiary wykonane razem z poprawką A-02.
+Po próbnym wprowadzeniu kroków 1 i 2 oraz eksporcie poleceniem z A-03 każda z trzech tabel zmieściła się na jednej stronie, a liczby się nie łamały.
 
-### A-05. Brak polecenia Pandoc (poważne)
+**Warunek zamknięcia:** żadna tabela z wynikami nie jest podzielona, a obie tabele językowe mają ten sam układ.
 
-- **Lokalizacja:** `README.md` i `raport.md`.
-- **Dowód:** zadanie wymaga PDF „wraz z poleceniem eksportu”. Nie ma go w żadnym z tych plików.
-- **Skutek:** nie da się odtworzyć PDF według dokumentacji.
-- **Jak naprawić:** dopisać do README polecenie uruchamiane z głównego katalogu projektu:
+### A-03. Brak polecenia Pandoc w README (poważne)
 
-```bash
+- **Lokalizacja:** `README.md`.
+- **Dowód:** zadanie wymaga PDF „wraz z poleceniem eksportu”. Nie ma go ani w README, ani w raporcie.
+- **Skutek:** wymaganie nie jest spełnione i nie da się odtworzyć PDF według dokumentacji.
+- **Jak naprawić:** dopisać do README sekcję:
+
+````markdown
+## 6. Eksport raportu do PDF
+
+Wymagane są Pandoc oraz XeLaTeX (np. z dystrybucji MiKTeX).
+Polecenie należy uruchomić w głównym katalogu projektu:
+
+```powershell
 pandoc raport.md -o raport.pdf --pdf-engine=xelatex --toc --columns=200 -V lang=pl -V geometry:a4paper,margin=2.5cm -V fontsize=11pt --resource-path=.
 ```
+````
 
-**Warunek zamknięcia:** PDF wygenerowany tym poleceniem w czystej kopii projektu.
+**Warunek zamknięcia:** `raport.pdf` wygenerowany tym poleceniem w czystej kopii projektu.
 
-### A-06. Rozbite liczby w PDF (poważne)
+### A-04. Zbędny `requirements.txt` i `matplotlib` (drobne)
 
-- **Lokalizacja:** `raport.pdf`, strona 8, tabela „Mediany i miary rozrzutu — Python”, kolumny Q1 i Q3.
-- **Dowód:** we wszystkich siedmiu niepustych wierszach dla 100 000 znaków liczby są podzielone na dwie linie. Zamiast `2 715,700` widać `2`, a pod spodem `715,700`.
-- **Skutek:** kwartyle można odczytać błędnie. Jakość PDF jest jednym z kryteriów oceny.
-- **Jak naprawić:** dodać `--columns=200`, jak w poleceniu z A-05. Przy próbnym eksporcie liczby przestały się łamać. Pomoże też uproszczenie tabel opisane w A-09.
+- **Lokalizacja:** `requirements.txt`, `README.md`, `raport.md`.
+- **Dowód:** kod Pythona importuje tylko bibliotekę standardową i własny moduł `word_search`. Nie używa `matplotlib` ani żadnego z pozostałych 10 pakietów z listy.
+- **Skutek:** README każe instalować biblioteki, których projekt nie potrzebuje.
+- **Jak naprawić:**
 
-**Warunek zamknięcia:** każda liczba w tabelach nowego PDF mieści się w jednej linii.
+| Miejsce | Zmiana |
+|---|---|
+| `requirements.txt` | Usunąć plik |
+| `README.md`, sekcja 1 | Usunąć krok „Instalacja wymaganych bibliotek” i dopisać, że projekt nie wymaga zewnętrznych bibliotek Pythona |
+| `README.md`, sekcja 5 | Usunąć wiersz o `requirements.txt` |
+| `raport.md`, sekcje 5.2 i 11 | Usunąć zdania odsyłające do `requirements.txt` |
+| `raport.md`, tabela w 5.2 | Przy Matplotlib zaznaczyć, że posłużył tylko do przygotowania wykresów i nie jest potrzebny do uruchomienia projektu |
 
-### A-07. README nie wymienia .NET 9 (poważne)
+Jeśli wykresy nie powstały w Matplotlib, wiersz w tabeli 5.2 należy usunąć i podać użyte narzędzie. Jeśli autorzy dołączą skrypt tworzący wykresy, `matplotlib` powinien zostać na liście.
 
-- **Lokalizacja:** `README.md`, sekcja „Wymagania”.
-- **Dowód:** README podaje tylko .NET SDK 10.0.401, a projekty są ustawione na `net9.0`. Z samym .NET 10 program dla .NET 9 kończy się komunikatem „You must install or update .NET to run this application”.
-- **Skutek:** na czystym komputerze benchmark i testy C# mogą się nie uruchomić.
-- **Jak naprawić:** dopisać do wymagań .NET Runtime 9.0 (raport podaje 9.0.23) albo zmienić oba pliki `.csproj` na `net10.0`. Druga opcja wymaga też zmiany ścieżki `SCIEZKA_DLL_CSHARP` w `run_benchmark.py` i nowych pomiarów.
+**Warunek zamknięcia:** testy Pythona, generator i benchmark działają w nowym środowisku bez instalowania pakietów, a w plikach nie ma odwołań do `requirements.txt`.
 
-**Warunek zamknięcia:** testy i benchmark działają na komputerze przygotowanym wyłącznie według README.
+### A-05. Brakujące przypadki w testach (drobne)
 
-### A-08. Luki w testach jednostkowych (drobne)
-
-- **Lokalizacja:** `test_word_search.py` i `UnitTest1.cs`.
+- **Lokalizacja:** `tests/python/test_word_search.py` i `tests/csharp/WordSearchTests/UnitTest1.cs`.
 - **Dowód:**
 
 | Przypadek | Python | C# |
@@ -194,85 +119,72 @@ pandoc raport.md -o raport.pdf --pdf-engine=xelatex --toc --columns=200 -V lang=
 | Tekst z samych separatorów | brak | brak |
 | Wzorzec dłuższy od tekstu | brak | brak |
 | Wzorzec równy całemu tekstowi | brak | brak |
-| Wzorzec na końcu dłuższego słowa (`akot`) | brak | jest |
+| Wzorzec na końcu innego słowa (`akot`) | brak | jest |
 | Odrzucenie każdego separatora we wzorcu | tylko spacja | jest |
 
-- **Skutek:** przyszła zmiana w kodzie może wprowadzić błąd, którego testy nie wykryją.
-- **Jak naprawić:** wspólny plik JSON czytany przez oba zestawy testów. Wartość `"blad": true` oznacza, że funkcja ma odrzucić wzorzec:
+- **Skutek:** testy mogą nie wykryć błędu wprowadzonego przy późniejszej zmianie kodu. Obecny algorytm przechodzi wszystkie te przypadki.
+- **Jak naprawić:** dodać poniższe testy. Zawierają też dodatkowy przypadek słów tej samej długości co wzorzec (`kos`, `kat`).
 
-```json
-[
-  {"tekst": "kot,  ;kot", "wzorzec": "kot", "oczekiwane": [0, 7]},
-  {"tekst": " \t\n.,;:!?", "wzorzec": "kot", "oczekiwane": []},
-  {"tekst": "kot", "wzorzec": "kotek", "oczekiwane": []},
-  {"tekst": "kot", "wzorzec": "kot", "oczekiwane": [0]},
-  {"tekst": "akot kotx kot", "wzorzec": "kot", "oczekiwane": [10]},
-  {"tekst": "kos kat kot", "wzorzec": "kot", "oczekiwane": [8]},
-  {"tekst": "kot\r\nkot", "wzorzec": "kot", "oczekiwane": [5]},
-  {"tekst": "kot", "wzorzec": "ko t", "blad": true},
-  {"tekst": "kot", "wzorzec": "ko\tt", "blad": true},
-  {"tekst": "kot", "wzorzec": "ko\nt", "blad": true},
-  {"tekst": "kot", "wzorzec": "ko.t", "blad": true},
-  {"tekst": "kot", "wzorzec": "ko,t", "blad": true},
-  {"tekst": "kot", "wzorzec": "ko;t", "blad": true},
-  {"tekst": "kot", "wzorzec": "ko:t", "blad": true},
-  {"tekst": "kot", "wzorzec": "ko!t", "blad": true},
-  {"tekst": "kot", "wzorzec": "ko?t", "blad": true}
-]
+**Python**, w klasie `TestFindWord`:
+
+```python
+    def test_kilka_separatorow_z_rzedu(self):
+        self.assertEqual(find_word("kot,  ;kot", "kot"), [0, 7])
+
+    def test_tekst_z_samych_separatorow(self):
+        self.assertEqual(find_word(" \t\n.,;:!?", "kot"), [])
+
+    def test_wzorzec_dluzszy_od_tekstu(self):
+        self.assertEqual(find_word("kot", "kotek"), [])
+
+    def test_wzorzec_rowny_calemu_tekstowi(self):
+        self.assertEqual(find_word("kot", "kot"), [0])
+
+    def test_wzorzec_na_koncu_lub_poczatku_innego_slowa(self):
+        self.assertEqual(find_word("akot kotx kot", "kot"), [10])
+
+    def test_slowo_tej_samej_dlugosci(self):
+        self.assertEqual(find_word("kos kat kot", "kot"), [8])
+
+    def test_odrzuca_kazdy_separator_we_wzorcu(self):
+        for separator in " \t\n.,;:!?":
+            with self.subTest(separator=separator):
+                with self.assertRaises(ValueError):
+                    find_word("kot", "ko" + separator + "t")
 ```
 
-**Warunek zamknięcia:** oba zestawy testów czytają ten sam plik i przechodzą wszystkie przypadki.
+**C#**, w klasie `WordSearchTests`:
 
-### A-09. Pozostałe błędy składu PDF (drobne)
+```csharp
+    [Theory]
+    [InlineData("kot,  ;kot", "kot", new[] { 0, 7 })]
+    [InlineData(" \t\n.,;:!?", "kot", new int[0])]
+    [InlineData("kot", "kotek", new int[0])]
+    [InlineData("kot", "kot", new[] { 0 })]
+    [InlineData("akot kotx kot", "kot", new[] { 10 })]
+    [InlineData("kos kat kot", "kot", new[] { 8 })]
+    public void FindWord_HandlesEdgeCases(
+        string text, string pattern, int[] expected)
+    {
+        var result = WordSearchAlgorithm.FindWord(text, pattern);
 
-- **Lokalizacja:** `raport.pdf` i odpowiadające mu miejsca w `raport.md`.
-- **Skutek:** raport trudniej się czyta, ale wartości się nie zmieniają.
+        Assert.Equal(expected, result);
+    }
+```
 
-| Problem | Strona | Jak naprawić |
-|---|---|---|
-| Trzy tabele są rozcięte między stronami (mediany C#, mediany Python, porównanie median) | 6–9 | Zamiast czterech tabel w 6.2 i 6.3 zrobić dwie, po jednej na język: Wariant, Długość, Min, Mediana, IQR, Max |
-| Na dole strony zostaje nagłówek „Mediany i miary rozrzutu — Python” z dwoma wierszami tabeli | 7 | Jak wyżej; w razie potrzeby dodać `\newpage` przed nagłówkiem |
-| Opisy osi i legenda skrótów na Wykresie 2 są nieczytelne | 10 | Ułożyć panele jeden pod drugim i zwiększyć czcionkę albo usunąć wykres, bo te same mediany są w tabeli 6.4 |
-| Podpisy są podwójne: „Wykres 1 – …” i „Rysunek 1: …” | 9–10 | Usunąć ręczne wiersze „Wykres 1 – …” i „Wykres 2 – …” |
-| Podpis „Wykres 2” jest na innej stronie niż sam wykres | 9–10 | Jak wyżej |
-| Złożoność wyświetla się jako „(O(n))” zamiast wzoru | 3 | Zapisać w Markdown `$O(n)$` i `$n$` |
+Po dodaniu testów Pythona przeszło 20 z 20. Testy C# sprawdzono z uproszczonym zamiennikiem xUnit na .NET 10, bo pakiety NuGet nie były dostępne; przeszło 30 z 30 przypadków.
 
-**Warunek zamknięcia:** nowy PDF przejrzany strona po stronie.
+**Warunek zamknięcia:** oba zestawy uruchomione poleceniami z README, bez błędów.
 
-### A-10. `matplotlib` bez generatora wykresów (drobne)
+## 4. Kolejność poprawek
 
-- **Lokalizacja:** `requirements.txt`.
-- **Dowód:** żaden plik `.py` nie importuje `matplotlib`. Pozostałe pozycje na liście to jej zależności albo również nieużywane pakiety.
-- **Skutek:** README każe instalować zbędne biblioteki, a wykresów nie da się odtworzyć z CSV.
-- **Jak naprawić:** są dwie możliwości:
-  - **dołączyć skrypt tworzący wykresy.** To lepsze rozwiązanie, bo po A-02 wykresy i tak trzeba wygenerować od nowa;
-  - jeśli skryptu nie będzie, usunąć `requirements.txt`, krok instalacji z README i odwołania w raporcie (sekcje 5.2 i 11).
+1. Testy (A-05).
+2. Usunięcie zależności i zmiany w README (A-04, A-03).
+3. Poprawki w `raport.md` (A-01, A-02).
+4. Eksport PDF poleceniem z README i przejrzenie wszystkich stron.
+5. Rozpakowanie ZIP do czystego katalogu i przejście projektu według README.
 
-**Warunek zamknięcia:** lista zależności odpowiada temu, czego używa kod w paczce.
-
-### A-11. Nieścisłości w opisie metody (drobne)
-
-- **Lokalizacja:** `raport.md`, sekcje 4.1, 4.3, 6.1, 7.4 i 9.
-- **Skutek:** opis nie oddaje dokładnie tego, co wykonał program.
-
-| Zapis w raporcie | Stan faktyczny | Jak naprawić |
-|---|---|---|
-| Rozgrzewka opisana tylko dla C# | `run_benchmark.py` wykonuje 100 wywołań także w Pythonie | Dopisać rozgrzewkę Pythona |
-| Wartości 0,000 µs wynikają z zaokrąglenia | W surowym CSV też jest 0,0; czasy są zapisane z krokiem 0,1 µs | Wyjaśnić to rozdzielczością zegara |
-| Brak informacji o kolejności pomiarów | Zawsze najpierw cały Python, potem cały C# | Dopisać w ograniczeniach |
-
-**Warunek zamknięcia:** opis zgodny z kodem użytym w ostatecznym przebiegu.
-
-## 5. Kolejność poprawek
-
-1. **Kod i testy:** A-03, A-04, A-07, A-08 i rozgrzewka z A-02.
-2. **Nowy przebieg benchmarku** z nowym identyfikatorem.
-3. **Raport:** przeliczenie tabel, wykresów i wniosków oraz A-09, A-10 i A-11.
-4. **Eksport PDF:** A-05 i A-06.
-5. **Na końcu A-01:** czyszczenie paczki, bo nowy przebieg może ponownie utworzyć `__pycache__` i log z prywatną ścieżką.
-6. **Kontrola:** rozpakowanie ZIP do czystego katalogu i przejście projektu wyłącznie według README.
-
-## 6. Protokół retestu
+## 5. Protokół retestu
 
 Wypełnia się po poprawkach. Ustalenia bez dowodu nie należy zamykać.
 
@@ -283,11 +195,7 @@ Wypełnia się po poprawkach. Ustalenia bez dowodu nie należy zamykać.
 | A-03 | | | otwarte |
 | A-04 | | | otwarte |
 | A-05 | | | otwarte |
-| A-06 | | | otwarte |
-| A-07 | | | otwarte |
-| A-08 | | | otwarte |
-| A-09 | | | otwarte |
-| A-10 | | | otwarte |
-| A-11 | | | otwarte |
 
-Projekt jest oddawany jako archiwum ZIP, dlatego braku repozytorium nie uznano za błąd.
+## 6. Uwagi o audycie
+
+Raport obejmuje wyłącznie zakres podany na początku i nie ocenia pozostałych części projektu. Przy sprawdzaniu korzystano z narzędzia AI.
